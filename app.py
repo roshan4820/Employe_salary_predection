@@ -4,7 +4,7 @@ import joblib
 import math
 from pathlib import Path
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder="Templates")
 
 BASE_DIR = Path(__file__).resolve().parent
 
