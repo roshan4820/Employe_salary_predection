@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Salary Predictor</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #172033;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px #0000000d;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .tag {
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 18px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 25px;
+            background: #eff6ff;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .result p {
+            color: #64748b;
+            margin: 0;
+        }
+
+        #salary {
+            font-size: 36px;
+            color: #2563eb;
+            margin: 12px 0;
+        }
+
+        .metrics {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .metric {
+            flex: 1;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .metric small {
+            color: #64748b;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <span class="tag">MACHINE LEARNING PROJECT</span>
+
+        <h1>Employee Salary Predictor</h1>
+
+        <p class="description">
+            Estimate employee salary based on years of
+            experience using Simple Linear Regression.
+        </p>
+
+        <label for="experience">Years of Experience</label>
+
+        <input
+            type="number"
+            id="experience"
+            placeholder="Enter years of experience"
+            min="0"
+            step="0.1"
+            oninput="predictSalary()"
+        >
+
+        <div class="result">
+            <p>Predicted Salary</p>
+            <h2 id="salary">--</h2>
+            <p id="status">Enter your experience</p>
+        </div>
+
+        <div class="metrics">
+            <div class="metric">
+                <strong>0.8914</strong><br>
+                <small>R² Score</small>
+            </div>
+
+            <div class="metric">
+                <strong>6,692</strong><br>
+                <small>MAE</small>
+            </div>
+
+            <div class="metric">
+                <strong>7,467</strong><br>
+                <small>RMSE</small>
+            </div>
+        </div>
+
+        <footer>
+            Powered by Python & Scikit-learn
+        </footer>
+
+    </div>
+
+    <script>
+        let requestId = 0;
+
+        async function predictSalary() {
+            const id = ++requestId;
+            const experience =
+                document.getElementById("experience").value;
+
+            const salary = document.getElementById("salary");
+            const status = document.getElementById("status");
+
+            if (experience === "" || Number(experience) < 0) {
+                salary.textContent = "--";
+                status.textContent = "Enter valid experience";
+                return;
+            }
+
+            status.textContent = "Predicting...";
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        experience: Number(experience)
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Prediction failed");
+                }
+
+                const data = await response.json();
+
+                if (id !== requestId) return;
+
+                salary.textContent =
+                    Number(data.salary).toLocaleString("en-IN", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+
+                status.textContent = "Estimated salary";
+
+            } catch (error) {
+                if (id !== requestId) return;
+
+                salary.textContent = "--";
+                status.textContent = "Unable to predict salary";
+            }
+        }
+    </script>
+
+</body>
+</html>
